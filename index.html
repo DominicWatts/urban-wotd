@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urban Word of the Day</title>
+<style>
+body { margin: 0; background: #1b2936; font-family: "Source Sans Pro", Arial, sans-serif; color: #1b2936; }
+header { background: #134fe6; padding: 14px 20px; font-weight: 900; letter-spacing: 1px; font-size: 22px; }
+.logo { color: #efff00; } .logo2 { color: #fff; margin-left: 6px; }
+main { max-width: 700px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 8px; padding: 20px 24px; }
+.badge { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #fff; background: #134fe6; display: inline-block; padding: 4px 8px; border-radius: 4px; }
+.word { display: block; font: 700 36px Georgia, serif; color: #134fe6; text-decoration: none; margin: 12px 0; }
+.def { font-size: 17px; line-height: 1.5; }
+.ex { font-style: italic; line-height: 1.5; margin: 12px 0; }
+.meta { font-weight: 700; font-size: 14px; }
+.meta span { color: #134fe6; }
+.votes { margin-top: 14px; font-size: 14px; }
+.votes b { border: 1px solid #ccc; border-radius: 20px; padding: 4px 12px; margin-right: 6px; }
+.loading { color: #fff; }
+.card a.ref { color: #134fe6; text-decoration: underline; }
+</style>
+</head>
+<body>
+<header><span class="logo">URBAN</span><span class="logo2">DICTIONARY</span></header>
+<main id="wotd"><p class="loading">Loading the culture…</p></main>
+<script>
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = s => esc(s).replace(/\[([^\]]+)\]/g, (_, w) =>
+  `<a class="ref" target="_blank" href="https://www.urbandictionary.com/define.php?term=${encodeURIComponent(w)}">${w}</a>`
+).replace(/\r?\n/g, "<br>");
+
+fetch("https://api.urbandictionary.com/v0/words_of_the_day")
+  .then(r => r.json())
+  .then(({ list: [d] }) => {
+    document.getElementById("wotd").innerHTML = `
+      <div class="card">
+        <span class="badge">Word of the Day · ${esc(d.date)}</span>
+        <a class="word" href="${d.permalink}" target="_blank">${esc(d.word)}</a>
+        <div class="def">${fmt(d.definition)}</div>
+        <div class="ex">${fmt(d.example)}</div>
+        <div class="meta">by <span>${esc(d.author)}</span> ${new Date(d.written_on).toLocaleDateString()}</div>
+        <div class="votes"><b>👍 ${d.thumbs_up}</b><b>👎 ${d.thumbs_down}</b></div>
+      </div>`;
+  })
+  .catch(() => document.getElementById("wotd").innerHTML = `<p class="loading">Urban Dictionary ghosted us.</p>`);
+</script>
+</body>
+</html>
